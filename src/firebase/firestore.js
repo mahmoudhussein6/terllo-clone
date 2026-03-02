@@ -129,6 +129,24 @@ export const createColumn = async (boardId, title) => {
     });
 };
 
+export const deleteColumn = async (boardId, columnId) => {
+    // Also delete tasks in this column to be clean
+    const tasksRef = getTasksRef(boardId);
+    const q = query(tasksRef, where("columnId", "==", columnId));
+    const snapshot = await getDocs(q);
+
+    // Manual deletion of associated tasks
+    const deletePromises = snapshot.docs.map(tDoc => deleteDoc(tDoc.ref));
+    await Promise.all(deletePromises);
+
+    return deleteDoc(doc(db, "boards", boardId, "columns", columnId));
+};
+
+export const deleteTask = async (boardId, taskId) => {
+    return deleteDoc(doc(db, "boards", boardId, "tasks", taskId));
+};
+
+
 export const subscribeToColumns = (boardId, onUpdate) => {
     const q = query(getColumnsRef(boardId), orderBy("order", "asc"));
     return onSnapshot(q, (snapshot) => {

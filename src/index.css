@@ -1,1 +1,126 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Readex+Pro:wght@400;700&display=swap');
+
+@layer base {
+    body {
+        @apply bg-[#0f172a] text-white;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-arabic {
+        font-family: 'Readex Pro', sans-serif !important;
+    }
+
+    ::selection {
+        @apply bg-blue-500/30 text-blue-200;
+    }
+}
+
+@layer utilities {
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+    }
+
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-4px);
+        }
+
+        75% {
+            transform: translateX(4px);
+        }
+    }
+
+    .animate-shake {
+        animation: shake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+    }
+
+    /* Premium Animations */
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%) rotate(-45deg);
+        }
+
+        100% {
+            transform: translateX(100%) rotate(-45deg);
+        }
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0) scale(1);
+        }
+
+        50% {
+            transform: translateY(-20px) scale(1.05);
+        }
+    }
+
+    @keyframes pulse-slow {
+
+        0%,
+        100% {
+            opacity: 0.3;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.6;
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes loading-bar {
+        0% {
+            transform: scaleX(0);
+        }
+
+        50% {
+            transform: scaleX(0.7);
+        }
+
+        100% {
+            transform: scaleX(1);
+        }
+    }
+
+    .animate-shimmer {
+        animation: shimmer 3s infinite linear;
+    }
+
+    .animate-float {
+        animation: float 6s infinite ease-in-out;
+    }
+
+    .animate-float-delayed {
+        animation: float 8s infinite ease-in-out 2s;
+    }
+
+    .animate-pulse-slow {
+        animation: pulse-slow 4s infinite ease-in-out;
+    }
+
+    .animate-loading-bar {
+        animation: loading-bar 3s forwards cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .animate-spin-slow {
+        animation: spin 8s linear infinite;
+    }
+}

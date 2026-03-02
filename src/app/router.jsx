@@ -3,17 +3,15 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
 import BoardDetails from "../pages/BoardDetails";
+import Landing from "../pages/Landing";
 import useAuthStore from "../store/useAuthStore";
+import LoadingSpinner from "../components/common/LoadingSpinner";
 
 const ProtectedRoute = ({ children }) => {
     const { user, loading } = useAuthStore();
 
     if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            </div>
-        );
+        return <LoadingSpinner fullScreen />;
     }
 
     if (!user) {
@@ -26,7 +24,9 @@ const ProtectedRoute = ({ children }) => {
 const PublicRoute = ({ children }) => {
     const { user, loading } = useAuthStore();
 
-    if (loading) return null;
+    if (loading) {
+        return <LoadingSpinner fullScreen />;
+    };
 
     if (user) {
         return <Navigate to="/dashboard" replace />;
@@ -38,7 +38,11 @@ const PublicRoute = ({ children }) => {
 export const router = createBrowserRouter([
     {
         path: "/",
-        element: <Navigate to="/dashboard" replace />,
+        element: (
+            <PublicRoute>
+                <Landing />
+            </PublicRoute>
+        ),
     },
     {
         path: "/login",
