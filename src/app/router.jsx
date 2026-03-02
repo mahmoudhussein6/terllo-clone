@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createHashRouter, Navigate } from "react-router-dom";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
@@ -35,7 +35,7 @@ const PublicRoute = ({ children }) => {
     return children;
 };
 
-export const router = createBrowserRouter([
+export const router = createHashRouter([
     {
         path: "/",
         element: (
