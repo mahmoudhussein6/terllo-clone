@@ -17,6 +17,7 @@ import {
 
 export const boardsCollection = collection(db, "boards");
 export const usersCollection = collection(db, "users");
+export const invitationsCollection = collection(db, "invitations");
 
 // --- User Helpers ---
 export const createUserProfile = async (userId, email) => {
@@ -59,6 +60,10 @@ export const addMemberToBoard = async (boardId, userId) => {
     });
 };
 
+export const deleteBoard = async (boardId) => {
+    return deleteDoc(doc(db, "boards", boardId));
+};
+
 export const subscribeToUserBoards = (userId, onUpdate) => {
     const q = query(boardsCollection, where("members", "array-contains", userId));
     return onSnapshot(q, (snapshot) => {
@@ -76,6 +81,40 @@ export const subscribeToBoard = (boardId, onUpdate) => {
             onUpdate({ id: doc.id, ...doc.data() });
         }
     });
+};
+
+// --- Invitation Helpers ---
+export const sendInvitation = async (boardId, boardTitle, senderEmail, receiverId) => {
+    return addDoc(invitationsCollection, {
+        boardId,
+        boardTitle,
+        senderEmail,
+        receiverId,
+        status: 'pending',
+        createdAt: serverTimestamp(),
+    });
+};
+
+export const subscribeToUserInvitations = (userId, onUpdate) => {
+    const q = query(invitationsCollection, where("receiverId", "==", userId), where("status", "==", "pending"));
+    return onSnapshot(q, (snapshot) => {
+        const invites = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        onUpdate(invites);
+    });
+};
+
+export const acceptInvitation = async (inviteId, boardId, userId) => {
+    const inviteRef = doc(db, "invitations", inviteId);
+    await updateDoc(inviteRef, { status: 'accepted' });
+    return addMemberToBoard(boardId, userId);
+};
+
+export const declineInvitation = async (inviteId) => {
+    const inviteRef = doc(db, "invitations", inviteId);
+    return updateDoc(inviteRef, { status: 'declined' });
 };
 
 // --- Column Helpers ---
@@ -104,7 +143,7 @@ export const subscribeToColumns = (boardId, onUpdate) => {
 // --- Task Helpers ---
 export const getTasksRef = (boardId) => collection(db, "boards", boardId, "tasks");
 
-export const createTask = async (boardId, columnId, title, status = "Todo") => {
+export const createTask = async (boardId, columnId, title, status = "Not Selected") => {
     const tasksRef = getTasksRef(boardId);
     return addDoc(tasksRef, {
         title,
@@ -127,9 +166,36 @@ export const subscribeToTasks = (boardId, onUpdate) => {
     });
 };
 
-export const updateTask = async (boardId, taskId, updates) => {
+export const updateTask = async (boardId, taskId, updates, userId, userName) => {
     const taskRef = doc(db, "boards", boardId, "tasks", taskId);
+
+    // If status changed, log an activity
+    if (updates.status) {
+        await addDoc(collection(db, "boards", boardId, "activities"), {
+            taskId,
+            type: 'status_change',
+            newStatus: updates.status,
+            userId,
+            userName: userName || 'Someone',
+            timestamp: serverTimestamp(),
+        });
+    }
+
     return updateDoc(taskRef, updates);
+};
+
+export const subscribeToBoardActivity = (boardId, onUpdate) => {
+    const q = query(
+        collection(db, "boards", boardId, "activities"),
+        orderBy("timestamp", "desc")
+    );
+    return onSnapshot(q, (snapshot) => {
+        const activities = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        onUpdate(activities);
+    });
 };
 
 export const boardRef = (boardId) => doc(db, "boards", boardId);
