@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -23,6 +23,10 @@ const Register = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const { t } = useTranslate();
+
+    useEffect(() => {
+        document.title = `${t.nav.signup} | Terllo`;
+    }, [t.nav.signup]);
 
     const {
         register,

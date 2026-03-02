@@ -28,6 +28,10 @@ const Dashboard = () => {
     const activityUnsubsRef = React.useRef(new Map());
 
     useEffect(() => {
+        document.title = `${t.nav.dashboard} | Terllo`;
+    }, [t.nav.dashboard]);
+
+    useEffect(() => {
         if (!user) {
             // Cleanup all listeners on logout
             activityUnsubsRef.current.forEach(unsub => unsub());

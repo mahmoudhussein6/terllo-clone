@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useTranslate from '../hooks/useTranslate';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
@@ -6,6 +6,10 @@ import LanguageSwitcher from '../components/common/LanguageSwitcher';
 const Landing = () => {
     const navigate = useNavigate();
     const { t } = useTranslate();
+
+    useEffect(() => {
+        document.title = `Terllo | Workspace OS`;
+    }, []);
 
     return (
         <div className="min-h-screen bg-[#0f172a] text-white overflow-hidden relative selection:bg-blue-500/30">

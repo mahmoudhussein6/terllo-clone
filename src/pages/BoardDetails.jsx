@@ -65,12 +65,16 @@ const BoardDetails = () => {
         });
         const unsubTasks = subscribeToTasks(boardId, setTasks);
 
+        if (board?.title) {
+            document.title = `${board.title} | Terllo`;
+        }
+
         return () => {
             unsubBoard();
             unsubCols();
             unsubTasks();
         };
-    }, [boardId]);
+    }, [boardId, board?.title]);
 
     const handleCreateColumn = async () => {
         const { value: title } = await Swal.fire({
